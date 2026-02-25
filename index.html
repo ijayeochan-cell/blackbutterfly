@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>흑접은 지는 꽃을 탐한다</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        /* === [컬러 팔레트 및 기본 설정] === */
+        :root {
+            --pitch-black: #050505;
+            --blood-red: #8a0303;
+            --pale-pink: #ffd1dc; /* 벚꽃의 분홍 */
+            --ash-grey: #2c2c2c;
+            --white-smoke: #e6e8fa;
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--pitch-black);
+            color: var(--white-smoke);
+            font-family: 'Noto Serif KR', serif;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        section {
+            position: relative; width: 100vw; min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 5rem 2rem;
+        }
+
+        /* === [섹션 1: 절대자의 고백] === */
+        #sec-hero { background-color: var(--pitch-black); overflow: hidden; }
+        #butterfly-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.6; }
+        .hero-text-box { position: relative; z-index: 10; text-align: center; }
+        .hero-quote {
+            font-size: 3rem; font-weight: 900; color: var(--white-smoke);
+            letter-spacing: 0.3rem; line-height: 1.5; text-shadow: 0 0 20px rgba(255, 209, 220, 0.2);
+            opacity: 0; transform: translateY(20px); word-break: keep-all;
+        }
+        .hero-quote .red-eye { color: var(--blood-red); text-shadow: 0 0 15px var(--blood-red); }
+
+        /* === [섹션 2: 세계관 (잿빛 전장)] === */
+        #sec-worldview { background: linear-gradient(to bottom, var(--pitch-black), var(--ash-grey) 80%, #110000); }
+        #ember-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .worldview-text {
+            position: relative; z-index: 2; font-size: 1.5rem; line-height: 2.2; text-align: center;
+            letter-spacing: 0.1rem; color: #bbb; max-width: 800px; word-break: keep-all;
+        }
+        .worldview-text span { display: block; margin-bottom: 2rem; }
+
+        /* === [트랜지션: 흑접철선 베기] === */
+        .transition-wrap { position: relative; width: 100vw; height: 100vh; background: #110000; }
+        .panel { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .panel-1 { background: transparent; z-index: 1; }
+        .panel-2 { background: var(--pitch-black); z-index: 2; clip-path: circle(0% at 100% 0%); }
+        #fan-container { position: absolute; z-index: 10; top: -100px; right: -100px; width: 300px; height: 300px; pointer-events: none; }
+        .fan-svg { width: 100%; height: 100%; transform: rotate(-135deg); }
+
+        /* === [섹션 3: 인물 관계] === */
+        #sec-characters { background-color: var(--pitch-black); padding-top: 2rem; }
+        .relation-title { font-size: 2.5rem; letter-spacing: 0.5rem; color: #555; margin-bottom: 3rem; text-align: center; z-index: 5; word-break: keep-all; }
+        
+        .char-grid { display: flex; gap: 1rem; width: 95%; max-width: 1200px; height: 65vh; z-index: 5; }
+        
+        .char-box {
+            flex: 1; position: relative; border: 1px solid #222;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            padding: 2rem; cursor: pointer; transition: all 0.5s ease; overflow: hidden;
+            background-size: cover; background-position: center top;
+        }
+        
+        /* 캐릭터 기본 텍스트 */
+        .char-name { font-size: 2.5rem; font-weight: 900; margin-bottom: 1rem; color: #ccc; transition: color 0.3s; z-index: 2; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        .char-role { font-size: 1rem; letter-spacing: 0.2rem; color: #888; z-index: 2; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+        .char-desc { position: absolute; bottom: -50px; opacity: 0; font-size: 0.95rem; color: #eee; line-height: 1.6; transition: all 0.4s; z-index: 2; padding: 0 1rem; word-break: keep-all; text-shadow: 0 2px 5px rgba(0,0,0,0.8); }
+
+        /* 1. 좌측: 월랑아 */
+        .box-left { background-image: linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,0.9)), url('https://itimg.kr/3600/peed/w1.png'); }
+        .box-left::before {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+            background: linear-gradient(to top, rgba(138,3,3,0.8), transparent);
+            transition: height 0.5s ease; z-index: 1;
+        }
+        .box-left:hover::before { height: 100%; }
+        .box-left:hover { border-color: var(--blood-red); }
+        .box-left:hover .char-name { color: white; text-shadow: 0 0 15px white, 0 0 30px white; }
+        .box-left:hover .char-desc { bottom: 30px; opacity: 1; }
+
+        /* 2. 중앙: 선 려 */
+        .box-center { background-image: linear-gradient(to bottom, rgba(5,5,5,0.3), rgba(5,5,5,0.9)), url('https://itimg.kr/3600/peed/w2.png'); border-color: #333; }
+        .box-center:hover { box-shadow: inset 0 0 100px rgba(0,0,0,0.9), 0 0 40px rgba(20,20,20,1); border-color: var(--pale-pink); }
+        .box-center:hover .char-name { color: var(--blood-red); text-shadow: 0 0 20px var(--blood-red); }
+        .box-center:hover .char-desc { bottom: 30px; opacity: 1; color: var(--pale-pink); }
+
+        /* 💡 3. 우측: 당신 (모든 이펙트 제거, 아주 깔끔하게 텍스트만 등장) */
+        .box-right { background-color: #0a0a0a; }
+        .box-right:hover { border-color: #333; }
+        .box-right:hover .char-desc { bottom: 30px; opacity: 1; }
+
+        /* === [섹션 4: 결말부] === */
+        #sec-climax {
+            background: linear-gradient(to bottom, var(--pitch-black), #0a0a0a 50%, #1a1a1a);
+            position: relative; overflow: hidden; text-align: center;
+        }
+        .falling-petal {
+            position: absolute; top: -50px; width: 30px; height: 30px; background: var(--white-smoke);
+            border-radius: 15px 0 15px 0; opacity: 0.8; box-shadow: 0 0 15px rgba(255,255,255,0.5);
+            animation: fall 10s infinite linear, sway 3s infinite ease-in-out alternate;
+        }
+        @keyframes fall { to { top: 110%; transform: rotate(720deg); } }
+        @keyframes sway { from { margin-left: -50px; } to { margin-left: 50px; } }
+
+        .climax-copy { font-size: 2rem; font-weight: 700; line-height: 2; color: #aaa; margin-bottom: 3rem; z-index: 5; word-break: keep-all; }
+        .climax-title { font-size: 4rem; font-weight: 900; letter-spacing: 0.5rem; color: var(--pale-pink); text-shadow: 0 0 20px rgba(255, 209, 220, 0.4); margin-bottom: 5rem; z-index: 5; word-break: keep-all; }
+
+        .cta-btn {
+            position: relative; overflow: hidden; z-index: 5;
+            background: transparent; border: 1px solid var(--ash-grey);
+            color: var(--white-smoke); padding: 20px 50px;
+            font-size: 1.5rem; font-family: inherit; font-weight: 700;
+            letter-spacing: 0.3rem; cursor: pointer; transition: border-color 0.3s;
+        }
+        .cta-btn::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0; background: var(--blood-red);
+            transform: translate(-50%, -50%); border-radius: 50%;
+            transition: width 0.5s ease, height 0.5s ease; z-index: -1;
+        }
+        .cta-btn:hover::before { width: 400px; height: 400px; }
+        .cta-btn:hover { border-color: var(--blood-red); text-shadow: 2px 2px 5px rgba(0,0,0,0.8); }
+
+        /* === 📱 [모바일 최적화 완벽 대응] === */
+        @media (max-width: 768px) {
+            section { padding: 4rem 1.5rem; }
+            .hero-quote { font-size: 2rem; letter-spacing: 0.1rem; }
+            .worldview-text { font-size: 1.1rem; }
+            
+            .relation-title { font-size: 1.8rem; margin-bottom: 1.5rem; }
+            .char-grid { flex-direction: column; height: auto; gap: 1rem; }
+            .char-box { min-height: 300px; padding: 2rem 1rem; justify-content: flex-end; }
+            
+            .char-name { font-size: 2rem; margin-bottom: 0.5rem; }
+            .char-desc { position: static; opacity: 1; font-size: 0.9rem; color: #ddd; margin-top: 10px; }
+
+            .climax-copy { font-size: 1.2rem; }
+            .climax-title { font-size: 2.2rem; margin-bottom: 3rem; }
+            .cta-btn { font-size: 1.1rem; padding: 15px 30px; letter-spacing: 0.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <section id="sec-hero">
+        <canvas id="butterfly-canvas"></canvas>
+        <div class="hero-text-box">
+            <div class="hero-quote" id="hero-text">
+                "내일 <span class="red-eye">달</span>이 차면,<br>너와 천년가약을 맺을 것이다."
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-worldview">
+        <canvas id="ember-canvas"></canvas>
+        <div class="worldview-text">
+            <span class="ink-fade">수천 년의 지루함을 깨고 강호를 평정한 흑접(黑蝶).</span>
+            <span class="ink-fade">첫 번째 제자는 그녀의 힘을 빌려 대제국을 세웠으나,<br>덧없는 욕망 속에 스스로를 불태웠다.</span>
+            <span class="ink-fade" style="color: var(--blood-red); font-weight: 900;">이제 남은 유일한 유희는, 단 하나의 제자뿐.</span>
+        </div>
+    </section>
+
+    <div class="transition-wrap" id="transition-wrap">
+        <div class="panel panel-1"></div>
+        <div class="panel panel-2">
+            <section id="sec-characters" style="min-height: 100vh;">
+                <h2 class="relation-title">얽혀버린 세 송이의 꽃</h2>
+                <div class="char-grid">
+                    
+                    <div class="char-box box-left">
+                        <div class="char-role" style="color:#ffb3b3;">죽은 자의 그림자</div>
+                        <div class="char-name">월랑아 (사저)</div>
+                        <div class="char-desc">"가장 든든했던 사저이자 벗. 그녀가 남긴 잿더미 위에서, 나의 시계는 멈춰가고 있다."</div>
+                    </div>
+
+                    <div class="char-box box-center">
+                        <div class="char-role" style="color:var(--pale-pink);">영원을 사는 절대자</div>
+                        <div class="char-name">선 려 (스승)</div>
+                        <div class="char-desc">[맹목적 집착] "도망쳐 보거라. 이 세상 끝까지 쫓아가 너의 뼈를 내 곁에 둘 것이니."</div>
+                    </div>
+
+                    <div class="char-box box-right">
+                        <div class="char-role">스승의 고백을 받는 자</div>
+                        <div class="char-name">당신 (둘째 제자)</div>
+                        <div class="char-desc">[처절한 거절] 썩어가는 시한부의 몸. 당신이 스승에게 바칠 수 있는 것은 오직 죽음뿐이다.</div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <div id="fan-container">
+            <svg class="fan-svg" viewBox="0 0 100 100">
+                <path d="M 50,90 Q 20,40 10,10 Q 50,0 90,10 Q 80,40 50,90 Z" fill="#050505" stroke="#333" stroke-width="2"/>
+                <path d="M 50,90 L 50,10" stroke="#8a0303" stroke-width="1"/>
+            </svg>
+        </div>
+    </div>
+
+    <section id="sec-climax">
+        <div class="falling-petal" style="left: 20%; animation-delay: 0s;"></div>
+        <div class="falling-petal" style="left: 50%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 8s;"></div>
+        <div class="falling-petal" style="left: 80%; width: 40px; height: 40px; animation-delay: 4s; opacity: 0.5;"></div>
+
+        <div class="climax-copy">
+            영생을 걷는 스승의 찬란한 고백.<br>
+            그리고, 죽음을 앞둔 제자의 가장 잔인한 대답.
+        </div>
+        <div class="climax-title">
+            흑접은 지는 꽃을 탐한다
+        </div>
+        
+        <button class="cta-btn" onclick="window.location.href='https://share.crack.wrtn.ai/za3a60'">고백 거절하기</button>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- [1. 인트로 텍스트 페이드인] ---
+        gsap.to("#hero-text", {
+            opacity: 1, y: 0, duration: 2, ease: "power3.out", delay: 0.5
+        });
+
+        // --- [2. 세계관 텍스트 스크롤 연동 페이드] ---
+        gsap.utils.toArray('.ink-fade').forEach(text => {
+            gsap.fromTo(text, 
+                { opacity: 0, filter: "blur(10px)", y: 20 },
+                { scrollTrigger: { trigger: text, start: "top 80%", end: "top 50%", scrub: 1 },
+                  opacity: 1, filter: "blur(0px)", y: 0 }
+            );
+        });
+
+        // --- [3. 흑접철선 트랜지션] ---
+        let tlTransition = gsap.timeline({
+            scrollTrigger: { trigger: "#transition-wrap", start: "top top", end: "+=150%", scrub: 1, pin: true }
+        });
+        tlTransition.to(".panel-2", { clipPath: "circle(150% at 100% 0%)", ease: "none", duration: 1 }, 0);
+        tlTransition.to("#fan-container", { x: () => -window.innerWidth - 300, y: () => window.innerHeight + 300, rotation: -90, ease: "none", duration: 1 }, 0);
+
+        // --- [4. 캔버스 파티클 (흑접 & 불씨)] ---
+        function setupCanvas(canvasId, particleOptions) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * particleOptions.maxSize + particleOptions.minSize;
+                    this.speedX = (Math.random() - 0.5) * particleOptions.speedMulti;
+                    this.speedY = particleOptions.speedYFn();
+                    this.color = particleOptions.color;
+                }
+                update() {
+                    this.x += this.speedX; this.y += this.speedY;
+                    if (this.y < 0) { this.y = canvas.height; this.x = Math.random() * canvas.width; }
+                    else if (this.y > canvas.height) { this.y = 0; this.x = Math.random() * canvas.width; }
+                }
+                draw() {
+                    ctx.fillStyle = this.color; ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < particleOptions.count; i++) particles.push(new Particle());
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        setupCanvas('butterfly-canvas', {
+            count: 50, maxSize: 3, minSize: 1, speedMulti: 0.5,
+            speedYFn: () => (Math.random() - 0.5) * 0.5,
+            color: 'rgba(50, 50, 50, 0.5)'
+        });
+
+        setupCanvas('ember-canvas', {
+            count: 80, maxSize: 2, minSize: 0.5, speedMulti: 1,
+            speedYFn: () => Math.random() * -1.5 - 0.5,
+            color: 'rgba(138, 3, 3, 0.7)'
+        });
+    </script>
+</body>
+</html>
